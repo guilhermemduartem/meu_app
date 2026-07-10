@@ -26,6 +26,19 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Desenvolvimento: backend local roda em HTTP na rede Wi-Fi.
+	     Remover NSAllowsArbitraryLoads antes de publicar (usar HTTPS). -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>O app se conecta ao servidor de desenvolvimento na sua rede local.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Precisamos acessar suas fotos para você escolher uma foto de perfil ou de grupo.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Precisamos acessar a câmera para você tirar uma foto de perfil ou de grupo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

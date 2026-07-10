@@ -1,30 +1,43 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Teste de fundação: garante que o app inicializa e, sem token salvo,
+// exibe a tela de login. Usa um TokenStorage fake para não depender do
+// canal de plataforma do flutter_secure_storage nem de rede.
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:meu_app/main.dart';
+import 'package:meu_app/app.dart';
+import 'package:meu_app/core/token_storage.dart';
+import 'package:meu_app/features/auth/login_screen.dart';
+import 'package:meu_app/providers/api_providers.dart';
+
+/// Fake que nunca toca em `flutter_secure_storage` de verdade: sempre
+/// reporta que não há sessão salva.
+class _FakeTokenStorage extends TokenStorage {
+  @override
+  Future<String?> readToken() async => null;
+
+  @override
+  Future<void> saveToken(String token) async {}
+
+  @override
+  Future<void> deleteToken() async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('sem token salvo, exibe a tela de login', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(_FakeTokenStorage()),
+        ],
+        child: const MeuApp(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Deixa a checagem assíncrona de sessão (AuthNotifier._restoreSession)
+    // e o redirect do go_router se resolverem, sem depender de rede.
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }
